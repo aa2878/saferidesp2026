@@ -1,0 +1,710 @@
+/* Global Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  line-height: 1.6;
+}
+
+.App {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Navbar Styles */
+.navbar {
+  background-color: #2F3691;
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 70px;
+  padding: 0 4rem;
+}
+
+.logo {
+  font-size: 1.2rem;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+}
+
+.nav-logo {
+  height: 100px;
+  width: auto;
+}
+
+.nav-links {
+  display: flex;
+  gap: 1rem;
+}
+
+/* Styling for the button elements in the navigation (Accessibility fix) */
+.nav-links button { 
+  background: none;
+  border: none;
+  color: white;
+  text-decoration: none;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-family: inherit;
+  transition: background-color 0.2s, box-shadow 0.2s;
+  font-weight: 500;
+}
+
+.nav-links button.active {
+  background-color: #000;
+}
+
+.nav-links button:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+  text-decoration: none;
+}
+
+/* Hero Section */
+.hero {
+  background-color: #C9DCFF;
+  padding: 4rem 6rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4rem;
+}
+
+.hero-content {
+  flex: 1.5;
+}
+
+.hero-content h1 {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  line-height: 1.2;
+  color: #2F3691;
+}
+
+.hero-content p {
+  font-size: 1.25rem;
+  margin-bottom: 2rem;
+  color: #333;
+}
+
+/* Styles for all quote buttons */
+.quote-btn {
+  background-color: #2F3691;
+  color: white;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  font-weight: bold;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-top: 1rem;
+  transition: background-color 0.2s, transform 0.1s;
+}
+
+.quote-btn:hover {
+  background-color: #000;
+  transform: translateY(-1px);
+}
+
+/* Class for the large Hero button */
+.quote-btn.large {
+  padding: 1rem 2.5rem;
+  font-size: 1.2rem;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.logo-container {
+  flex: 1;
+  max-width: 550px;
+  padding: 0;
+  background: transparent;
+  display: inline-block;
+  border-radius: 0;
+  overflow: hidden;
+}
+
+.main-logo {
+  display: block;       
+  width: 100%;
+  height: auto;
+}
+
+/* Routes Section */
+.routes-section {
+  padding: 4rem 6rem;
+}
+
+.routes-section h1 {
+  font-size: 2.5rem;
+  margin-bottom: 2rem;
+  text-align: center;
+  color: #2F3691;
+}
+
+.routes-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4rem;
+}
+
+.routes-list {
+  flex: 1.4;
+}
+
+.route-item {
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px dashed #ddd;
+}
+
+.route-item:last-child {
+  border-bottom: none;
+}
+
+.route-item h2 {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #000;
+}
+
+.price {
+  font-size: 1.2rem;
+  color: #2F3691;
+  font-weight: bold;
+  margin: 0.5rem 0;
+  display: block;
+}
+
+.routes-list > .quote-btn {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  margin: 2rem auto 0;
+  background-color: #000;
+}
+
+.routes-list > .quote-btn:hover {
+  background-color: #333;
+}
+
+.map-container {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+
+.map-image {
+  width: 100%;
+  border-radius: 12px;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+}
+
+/* About Section */
+.about-section {
+  padding: 4rem 6rem;
+  background-color: #f7f9fc;
+  border-top: 5px solid #C9DCFF;
+}
+
+.about-section h1 {
+  font-size: 2.5rem;
+  margin-bottom: 2rem;
+  text-align: center;
+  color: #2F3691;
+}
+
+.about-container {
+  display: flex;
+  gap: 4rem;
+  align-items: center;
+}
+
+.about-text {
+  flex: 3;
+}
+
+.about-text p {
+  line-height: 1.8;
+  font-size: 1.1rem;
+}
+
+.about-image {
+  flex: 2;
+}
+
+.bus-image {
+  width: 100%;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+
+/* Testimonials Section */
+.testimonials-section {
+  padding: 4rem 6rem;
+  background-color: #C9DCFF;
+}
+
+.testimonials-section h1 {
+  font-size: 2.5rem;
+  margin-bottom: 2rem;
+  text-align: center;
+  color: #2F3691;
+}
+
+.testimonials-container {
+  display: flex;
+  gap: 3rem;
+  justify-content: center;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.testimonial-card {
+  flex: 1;
+  padding: 2rem;
+  background-color: white;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s;
+}
+
+.testimonial-card:hover {
+  transform: translateY(-5px);
+}
+
+.testimonial-card h2 {
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+  font-style: italic;
+  color: #000;
+  border-bottom: 2px solid #C9DCFF;
+  padding-bottom: 0.5rem;
+}
+
+.testimonial-card p {
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+    color: #444;
+}
+
+.testimonial-author {
+  display: flex;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+.profile-image {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-right: 1.25rem;
+  border: 3px solid #2F3691;
+  transform: translateY(3px); 
+}
+
+.author-info h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: bold;
+}
+
+.author-info p {
+  margin: 0;
+  color: #2F3691;
+  font-size: 0.95rem;
+  font-style: normal;
+}
+
+/* Footer */
+footer {
+  background-color: #2F3691;
+  padding: 1.5rem;
+  text-align: center;
+  color: white;
+  margin-top: auto;
+  font-size: 0.9rem;
+}
+
+
+/* --- BOOKING CALCULATOR STYLES --- */
+
+.booking-page-wrapper {
+    padding: 3rem 6rem;
+    background-color: #f7f9fc;
+    min-height: calc(100vh - 70px - 53px); 
+}
+
+.booking-page-header {
+    text-align: center;
+    font-size: 2.5rem; 
+    color: #2F3691;
+    margin-bottom: 2.5rem;
+    border-bottom: 3px solid #C9DCFF;
+    padding-bottom: 0.75rem;
+}
+
+.booking-container {
+    display: flex;
+    gap: 2rem; 
+    max-width: 1100px; 
+    margin: 0 auto;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    min-height: 500px;
+}
+
+.calculator-panel {
+    flex: 1;
+    padding: 2.5rem; 
+    background-color: #ffffff;
+    border-radius: 12px 0 0 12px;
+}
+
+.quote-results-panel {
+    flex: 1;
+    padding: 2.5rem;
+    background-color: #e6efff;
+    border-radius: 0 12px 12px 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center; 
+}
+
+.panel-title {
+    font-size: 1.6rem; 
+    color: #2F3691;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid rgba(47, 54, 145, 0.2);
+}
+
+/* Form Styles */
+.form-group {
+    margin-bottom: 1rem; 
+}
+
+.form-group label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 0.4rem;
+    color: #2F3691;
+    font-size: 0.95rem;
+}
+
+.form-group input, 
+.form-group select {
+    width: 100%;
+    padding: 0.6rem; 
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 1rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-group input:focus, 
+.form-group select:focus {
+    border-color: #2F3691;
+    box-shadow: 0 0 0 3px rgba(47, 54, 145, 0.2);
+    outline: none;
+}
+
+.form-row {
+    display: flex;
+    gap: 1rem;
+}
+
+.form-group.half-width {
+    flex: 1;
+}
+
+/* Quote Button for Calculator */
+.calculator-panel .quote-btn {
+    width: 100%;
+    padding: 0.9rem;
+    font-size: 1.05rem;
+    margin-top: 1.5rem;
+    background-color: #2F3691;
+}
+
+.calculator-panel .quote-btn:hover {
+    background-color: #000;
+}
+
+.error-message {
+    color: #e53e3e;
+    font-weight: bold;
+    margin-top: -0.5rem;
+    margin-bottom: 1rem;
+    padding: 0.5rem;
+    border-radius: 4px;
+    background-color: #fef2f2;
+}
+
+/* Quote Display */
+.quote-display {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center; 
+    align-items: center;
+    text-align: center;
+    padding: 1rem;
+}
+
+.quote-price-label {
+    font-size: 1.1rem;
+    color: #2F3691;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+.quote-price {
+    font-size: 3rem; 
+    font-weight: 800;
+    color: #000;
+    line-height: 1;
+    margin-bottom: 1rem;
+}
+
+.quote-price .currency {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #2F3691;
+    display: block;
+    margin-top: 0.25rem;
+}
+
+.quote-details {
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    background-color: rgba(255, 255, 255, 0.9);
+    border-radius: 8px;
+    text-align: left;
+    width: 100%;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+.quote-details p {
+    margin: 0.4rem 0;
+    font-size: 0.9rem;
+    color: #333;
+}
+
+.book-btn {
+    width: 90%;
+    padding: 0.9rem;
+    font-size: 1.1rem;
+    background-color: #000;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    transition: background-color 0.2s;
+}
+
+.book-btn:hover {
+    background-color: #2F3691;
+}
+
+
+/* Map Placeholder */
+.map-placeholder-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    height: 100%;
+    min-height: 300px;
+    padding: 1rem;
+}
+
+.map-preview-image {
+    width: 80%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    margin-bottom: 1rem;
+}
+
+.preview-message {
+    color: #2F3691;
+    font-style: italic;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+/* Schedule & Payment (Step 2 & 3 Containers) */
+.schedule-payment-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 3rem;
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+}
+
+.back-link {
+    color: #2F3691;
+    cursor: pointer;
+    margin-bottom: 2rem;
+    font-weight: 600;
+    transition: color 0.2s;
+    display: inline-block;
+}
+
+.back-link:hover {
+    color: #000;
+}
+
+.schedule-details {
+    display: flex;
+    gap: 2rem;
+}
+
+.detail-card {
+    flex: 1;
+    padding: 1.5rem;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background-color: #f7f9fc;
+}
+
+.detail-card h3 {
+    color: #2F3691;
+    border-bottom: 1px dashed #C9DCFF;
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.detail-card p {
+    margin: 0.75rem 0;
+}
+
+.final-price {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #000;
+    margin-top: 1rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid #ddd;
+}
+
+.payment-placeholder-card {
+    flex: 1.5;
+    padding: 1.5rem;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+.payment-placeholder-card h3 {
+    color: #000;
+    border-bottom: 2px solid #2F3691;
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.payment-placeholder-card .subtext {
+    font-size: 0.9rem;
+    color: #666;
+    margin-bottom: 1rem;
+}
+
+/* Calendly Link Button */
+.calendly-link-btn {
+    display: block;
+    text-align: center;
+    padding: 0.75rem 1.5rem;
+    background-color: #0070b8; /* Calendly Blue */
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: bold;
+    margin-top: 1rem;
+    transition: background-color 0.2s;
+}
+
+.calendly-link-btn:hover {
+    background-color: #005a96;
+}
+
+
+/* Square Placeholder (Step 3) */
+.square-placeholder {
+    border: 2px dashed #2F3691;
+    padding: 1.5rem;
+    border-radius: 8px;
+    text-align: center;
+    background-color: #C9DCFF;
+    margin-bottom: 1rem;
+}
+
+.square-form-mock {
+    background-color: white;
+    padding: 1rem;
+    border-radius: 6px;
+    border: 1px solid #2F3691;
+}
+
+/* Styles for the fields injected by the Square SDK */
+/* These styles ensure the secure iframe boxes are visible */
+#sq-card-number, #sq-expiration-date, #sq-cvv, #sq-postal-code {
+    background-color: white;
+    padding: 5px;
+    margin-bottom: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    height: 35px;
+}
+
+
+.square-pay-btn {
+    width: 100%;
+    padding: 0.75rem;
+    background-color: #0070b8;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-weight: bold;
+    margin-top: 1rem;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.square-pay-btn:hover {
+    background-color: #005a96;
+}
+
+.back-home-btn {
+    display: block;
+    width: 250px;
+    margin: 3rem auto 0;
+    padding: 0.75rem;
+    background-color: #aaa;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    text-align: center;
+    font-size: 1rem;
+    transition: background-color 0.2s;
+}
+
+.back-home-btn:hover {
+    background-color: #666;
+}
