@@ -1,60 +1,149 @@
-## SafeRide: College Shuttle Service Website
+# SafeRide - College Shuttle Service
 
-This project is the official website for SafeRide, specializing in affordable rideshares in the Ithaca, Syracuse, and Rochester regions.
+A modern React-based booking platform for SafeRide, a shared shuttle service for college students traveling between Cornell, Colgate, Syracuse, and major cities.
 
-The application is built using React and features a modern, responsive design and a multi-step booking system tailored to SafeRide's specific pricing model.
+## Features
 
------
+- **Accurate Location Search**: Integrated Google Maps Places API for precise location autocomplete
+- **Real-time Distance Calculation**: Google Maps Distance Matrix API for accurate pricing and duration estimates
+- **Flexible Payment Options**: 
+  - Pay with card online (secure Square integration)
+  - Pay with cash in person
+  - Pay with card in person
+- **Multi-step Booking Flow**: Quote → Schedule → Payment Method → Confirmation
+- **Responsive Design**: Mobile-friendly interface with SafeRide branding
 
-### Key Features Implemented
+## Tech Stack
 
-* **Complete UI Redesign:** Modernized homepage layout using CSS with accurate branding (Navy and Light Blue).
-* **Robust Pricing Logic:** Implements SafeRide's custom flat rates for key routes (Ithaca/Cornell ↔ Syracuse/Rochester) and mocks a $1/mile round-trip calculation for other long-distance trips.
-* **Three-Step Booking Flow:** A clear user journey for reservation:
-    1.  **Get Quote:** Instant pricing based on location and riders.
-    2.  **Schedule Ride:** Placeholder link for seamless integration with the corporate **Calendly** account.
-    3.  **Secure Payment:** Integration of the **Square Web Payments SDK** for secure tokenization.
+- **Frontend**: React 19, React Router
+- **Maps Integration**: Google Maps JavaScript API, Places API, Distance Matrix API
+- **Payment Processing**: Square Payment API (mock implementation)
+- **Styling**: CSS with responsive design
+- **Build Tool**: Create React App
 
------
+## Setup Instructions
 
-### CORPORATE SETUP REQUIRED
+### Prerequisites
+- Node.js (v16 or higher)
+- npm or yarn
+- Google Maps API Key with the following APIs enabled:
+  - Maps JavaScript API
+  - Places API
+  - Distance Matrix API
 
-The application is fully coded but requires linking to your company's external services to be fully functional in production. **These steps must be completed before the application is deployed to a live domain (HTTPS):**
+### Installation
 
-#### 1. Configure Square Payments (Required for Step 3)
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/YOUR_USERNAME/saferide-sp26.git
+   cd saferide-sp26
+   ```
 
-The Square form is currently initialized with mock sandbox IDs. To enable real payments, you must:
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
 
-* **Obtain Live Credentials:** Get your Production Application ID and Location ID from your Square Developer Dashboard.
-* **Replace IDs in Code:** Update the following lines at the top of `src/BookingCalculator.js`:
+3. **Configure Google Maps API**
+   
+   Create a `.env` file in the root directory:
+   ```env
+   REACT_APP_GOOGLE_MAPS_API_KEY=your_actual_google_maps_api_key_here
+   ```
+   
+   Replace `your_actual_google_maps_api_key_here` with your real Google Maps API key.
 
-    ```javascript
-    const SQUARE_APP_ID = 'YOUR_LIVE_SQUARE_APPLICATION_ID';
-    const SQUARE_LOCATION_ID = 'YOUR_LIVE_SQUARE_LOCATION_ID';
-    ```
+4. **Start the development server**
+   ```bash
+   npm start
+   ```
+   
+   The app will be available at `http://localhost:3000`
 
-#### 2. Configure Calendly Scheduling (Required for Step 2)
+### Production Build
 
-* **Obtain Scheduling Link:** Get the embed URL for your public SafeRide booking page in Calendly.
-* **Replace Placeholder Link:** Update the `href` in the **Step 2** rendering function within `src/BookingCalculator.js` with your actual Calendly URL.
+```bash
+npm run build
+```
 
------
+This creates an optimized production build in the `build/` folder.
 
-### Available Scripts (How to Run the App)
+## Google Maps API Setup
 
-In the project directory, you can run the following standard Create React App commands:
+1. Go to [Google Cloud Console](https://console.cloud.google.com/)
+2. Create a new project or select an existing one
+3. Enable the following APIs:
+   - Maps JavaScript API
+   - Places API
+   - Distance Matrix API
+4. Create credentials (API Key)
+5. Optionally restrict the API key to your domain for security
 
-### `npm install`
+## Project Structure
 
-Installs all necessary project dependencies. Run this first after cloning the repository.
+```
+src/
+├── App.js                 # Main app component
+├── App.css               # Global styles
+├── BookingCalculator.js  # Main booking component
+├── LocationSearch.js     # Google Maps location search component
+├── mapsUtils.js          # Google Maps utility functions
+├── index.js              # App entry point
+└── index.css            # Base styles
+```
 
-### `npm start`
+## Key Components
 
-Runs the app in the development mode.
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+### LocationSearch
+- Google Maps Places API integration
+- Autocomplete location suggestions
+- US-only location restriction for SafeRide
 
-The page will reload when you make changes.
+### BookingCalculator
+- Multi-step booking flow
+- Real-time quote calculation
+- Payment method selection
+- Integration with Square payment processing
 
-### `npm run build`
+### mapsUtils
+- Distance calculation using Google Maps Distance Matrix API
+- Fallback calculation using Haversine formula
+- Location validation utilities
 
-Builds the app for production to the `build` folder. This is the command you run before deploying the site to a live server.
+## Deployment
+
+### Netlify (Recommended)
+1. Build the project: `npm run build`
+2. Upload the `build/` folder to Netlify
+3. Set environment variables in Netlify dashboard:
+   - `REACT_APP_GOOGLE_MAPS_API_KEY`
+
+### Other Platforms
+The app can be deployed to any static hosting service:
+- Vercel
+- GitHub Pages
+- AWS S3 + CloudFront
+- Firebase Hosting
+
+## API Keys Required
+
+For full functionality, you'll need:
+
+1. **Google Maps API Key** - For location search and distance calculation
+2. **Square Application ID & Location ID** - For payment processing (currently using mock values)
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Test thoroughly
+5. Submit a pull request
+
+## License
+
+This project is proprietary to SafeRide. All rights reserved.
+
+## Support
+
+For questions or support, contact the SafeRide development team.
