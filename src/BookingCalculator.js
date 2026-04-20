@@ -152,6 +152,7 @@ function BookingCalculator({ onNavigate }) {
   });
   const [quote, setQuote] = useState(null);
   const [error, setError] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState(null);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -214,8 +215,13 @@ function BookingCalculator({ onNavigate }) {
   };
 
   const handleSchedule = () => {
-      setStep(3); // Proceed to Payment
-  }
+      setStep(3); // Proceed to Payment Method Selection
+  };
+
+  const handlePaymentMethodSelection = (method) => {
+      setPaymentMethod(method);
+      setStep(4); // Proceed to Payment Processing/Confirmation
+  };
 
   // UI for the Quote Calculator (Step 1)
   const renderQuoteCalculator = () => (
@@ -342,6 +348,129 @@ function BookingCalculator({ onNavigate }) {
     </div>
   );
 
+  // UI for the Payment Step (Step 3) - Payment Method Selection
+  const renderPaymentMethodSelection = () => (
+    <div className="schedule-payment-container">
+        <h2 className="panel-title">3. Select Payment Method</h2>
+        <div className="back-link" onClick={() => setStep(2)}>&larr; Back to Scheduling</div>
+        
+        <div className="schedule-details">
+            <div className="detail-card">
+                <h3>Trip Summary</h3>
+                <p><strong>From:</strong> {formData.pickup}</p>
+                <p><strong>To:</strong> {formData.dropoff}</p>
+                <p><strong>Date/Time:</strong> {new Date(formData.date).toLocaleDateString()} at {formData.time}</p>
+                <p><strong>Riders:</strong> {formData.riders}</p>
+                <p className="final-price"><strong>Total Cost:</strong> ${quote.price} USD</p>
+            </div>
+            
+            <div className="payment-method-selection-card">
+                <h3>How Would You Like to Pay?</h3>
+                <p className="subtext">
+                    Choose your preferred payment method to secure your booking.
+                </p>
+                
+                <div className="payment-method-options">
+                    <button 
+                        className="payment-option-btn" 
+                        onClick={() => handlePaymentMethodSelection('card-now')}
+                    >
+                        <div className="payment-option-icon">💳</div>
+                        <div className="payment-option-text">
+                            <strong>Pay with Card Now</strong>
+                            <p>Secure payment by card to confirm booking</p>
+                        </div>
+                    </button>
+                    
+                    <button 
+                        className="payment-option-btn" 
+                        onClick={() => handlePaymentMethodSelection('cash-person')}
+                    >
+                        <div className="payment-option-icon">💵</div>
+                        <div className="payment-option-text">
+                            <strong>Pay with Cash in Person</strong>
+                            <p>Pay the driver when they arrive</p>
+                        </div>
+                    </button>
+                    
+                    <button 
+                        className="payment-option-btn" 
+                        onClick={() => handlePaymentMethodSelection('card-person')}
+                    >
+                        <div className="payment-option-icon">💳</div>
+                        <div className="payment-option-text">
+                            <strong>Pay with Card in Person</strong>
+                            <p>Pay the driver when they arrive</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+  );
+
+  // UI for Step 4 - Payment Processing or Confirmation
+  const renderPaymentProcessing = () => (
+    <div className="schedule-payment-container">
+        <h2 className="panel-title">4. Complete Your Booking</h2>
+        <div className="back-link" onClick={() => setStep(3)}>&larr; Back to Payment Method</div>
+        
+        <div className="schedule-details">
+            <div className="detail-card">
+                <h3>Trip Summary</h3>
+                <p><strong>From:</strong> {formData.pickup}</p>
+                <p><strong>To:</strong> {formData.dropoff}</p>
+                <p><strong>Date/Time:</strong> {new Date(formData.date).toLocaleDateString()} at {formData.time}</p>
+                <p><strong>Riders:</strong> {formData.riders}</p>
+                <p className="final-price"><strong>Total Cost:</strong> ${quote.price} USD</p>
+            </div>
+            
+            <div className="payment-placeholder-card">
+                <h3>Payment & Confirmation</h3>
+                <p className="subtext">
+                    {paymentMethod === 'card-now' ? "Please use the secure form below to complete your payment and confirm your booking." : 
+                     paymentMethod === 'cash-person' ? "Your booking will be confirmed. You'll pay the driver when they arrive with cash." :
+                     "Your booking will be confirmed. You'll pay the driver when they arrive with a card."}
+                </p>
+                
+                {paymentMethod === 'card-now' && <SquarePaymentForm price={quote.price} />}
+                
+                {(paymentMethod === 'cash-person' || paymentMethod === 'card-person') && (
+                    <div className="in-person-payment-confirmation">
+                        <div className="confirmation-box">
+                            {paymentMethod === 'cash-person' ? (
+                                <>
+                                    <h4>💵 Pay with Cash in Person</h4>
+                                    <p>Your booking is confirmed! Please have the exact amount ready (${quote.price} USD) when the driver arrives.</p>
+                                </>
+                            ) : (
+                                <>
+                                    <h4>💳 Pay with Card in Person</h4>
+                                    <p>Your booking is confirmed! The driver will accept card payments via a card reader when they arrive.</p>
+                                </>
+                            )}
+                            <p className="confirmation-details">
+                                <strong>Booking Reference:</strong> SAFERIDE-{Math.floor(Math.random() * 1000000)}</p>
+                            <p className="confirmation-details">
+                                You will receive a confirmation email with your driver details and tracking information shortly.</p>
+                        </div>
+                        <button className="book-btn confirmation-btn" onClick={() => onNavigate('home')}>
+                            Return to Homepage
+                        </button>
+                    </div>
+                )}
+                
+                {paymentMethod === 'card-now' && (
+                    <p className="subtext">
+                        Upon successful payment, you will receive a confirmation email with driver and tracking details.
+                    </p>
+                )}
+            </div>
+        </div>
+        
+    </div>
+  );
+
   // UI for the Payment Step (Step 3)
   const renderSchedulePayment = () => (
     <div className="schedule-payment-container">
@@ -382,7 +511,8 @@ function BookingCalculator({ onNavigate }) {
         <h1 className="booking-page-header">Book Your SafeRide Shuttle</h1>
         {step === 1 && renderQuoteCalculator()}
         {step === 2 && renderScheduleRide()}
-        {step === 3 && renderSchedulePayment()}
+        {step === 3 && renderPaymentMethodSelection()}
+        {step === 4 && renderPaymentProcessing()}
         <button className="back-home-btn" onClick={() => onNavigate('home')}>&larr; Return to Homepage</button>
     </div>
   );

@@ -708,3 +708,111 @@ footer {
 .back-home-btn:hover {
     background-color: #666;
 }
+
+/* Payment Method Selection Styles */
+.payment-method-selection-card {
+    flex: 1.5;
+    padding: 1.5rem;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+.payment-method-selection-card h3 {
+    color: #000;
+    border-bottom: 2px solid #2F3691;
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.payment-method-selection-card .subtext {
+    font-size: 0.9rem;
+    color: #666;
+    margin-bottom: 1.5rem;
+}
+
+.payment-method-options {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.payment-option-btn {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.2rem;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    background-color: #f9f9f9;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-align: left;
+    font-family: inherit;
+    font-size: 1rem;
+}
+
+.payment-option-btn:hover {
+    border-color: #2F3691;
+    background-color: #e6efff;
+    transform: translateX(5px);
+}
+
+.payment-option-icon {
+    font-size: 2.5rem;
+    min-width: 60px;
+    text-align: center;
+}
+
+.payment-option-text {
+    flex: 1;
+}
+
+.payment-option-text strong {
+    display: block;
+    color: #000;
+    margin-bottom: 0.25rem;
+    font-size: 1.05rem;
+}
+
+.payment-option-text p {
+    margin: 0;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+/* In-Person Payment Confirmation */
+.in-person-payment-confirmation {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.confirmation-box {
+    background-color: #f0f9ff;
+    border: 2px solid #2F3691;
+    border-radius: 8px;
+    padding: 1.5rem;
+    text-align: center;
+}
+
+.confirmation-box h4 {
+    color: #2F3691;
+    font-size: 1.3rem;
+    margin-bottom: 0.75rem;
+}
+
+.confirmation-box p {
+    color: #333;
+    margin-bottom: 0.75rem;
+    line-height: 1.6;
+}
+
+.confirmation-details {
+    font-size: 0.9rem;
+    color: #666;
+    margin-top: 0.5rem;
+}
+
+.confirmation-btn {
+    width: 100%;
+}
