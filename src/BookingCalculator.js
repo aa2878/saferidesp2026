@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import LocationSearch from './LocationSearch';
-import { calculateDistance, isValidLocation } from './mapsUtils';
+import { calculateDistance, geocodeAddress } from './mapsUtils';
 
 // --- Square Payment Integration Component ---
 // This simulates the Square payment form being dynamically loaded and rendered.
@@ -96,7 +96,7 @@ const SquarePaymentForm = ({ price }) => {
 // End of SquarePaymentForm component
 
 // --- Mock Availability Logic ---
-const getMockAvailableDates = () => {
+const getAvailableDates = () => {
     const dates = [];
     const today = new Date();
     for (let i = 0; i < 5; i++) {
@@ -107,41 +107,12 @@ const getMockAvailableDates = () => {
     return dates;
 };
 
-// --- Mock Pricing Logic ---
-const FIXED_ROUTES = [
-    { from: "Ithaca, NY", to: "Rochester, NY", distance: 88, fixedPrice: 100 },
-    { from: "Ithaca, NY", to: "Syracuse, NY", distance: 57, singlePrice: 120, sharedPrice: 90 },
-];
-const COST_PER_MILE_ROUND_TRIP = 1.00;
-
-function calculateMockDistance(from, to) {
-    const p = from.toLowerCase();
-    const d = to.toLowerCase();
-
-    // 1. Check fixed routes (robust city detection)
-    const fixed = FIXED_ROUTES.find(r => 
-        (((p.includes("ithaca") || p.includes("cornell")) && (d.includes("rochester") || d.includes("rit"))) || 
-        ((d.includes("ithaca") || d.includes("cornell")) && (p.includes("rochester") || p.includes("rit")))) ||
-        (((p.includes("ithaca") || p.includes("cornell")) && (d.includes("syracuse") || d.includes("syr"))) ||
-        ((d.includes("ithaca") || d.includes("cornell")) && (p.includes("syracuse") || d.includes("syr"))))
-    );
-    if (fixed) return fixed.distance;
-
-    // 2. Mock specific known long distances 
-    if (((p.includes("ithaca") || p.includes("cornell")) && (d.includes("jfk") || d.includes("new york") || d.includes("nyc"))) || 
-        ((d.includes("ithaca") || d.includes("cornell")) && (p.includes("jfk") || p.includes("new york") || p.includes("nyc")))) 
-        {
-            return 260; 
-        }
-    
-    // 3. Default estimate
-    const mockDistance = 180 + Math.floor(Math.random() * 80); 
-    return Math.min(Math.max(mockDistance, 50), 300); 
-}
+const COST_PER_MILE = 1.00;
+const MINIMUM_FARE = 75;
 
 
 function BookingCalculator({ onNavigate }) {
-  const availableDates = getMockAvailableDates();
+  const availableDates = getAvailableDates();
   const [step, setStep] = useState(1); 
   const [formData, setFormData] = useState({
     pickup: '',
@@ -182,45 +153,39 @@ function BookingCalculator({ onNavigate }) {
       return;
     }
 
-    const distance = calculateMockDistance(pickup, dropoff);
-    let estimatedPrice = 0;
-    
-    const p = pickup.toLowerCase();
-    const d = dropoff.toLowerCase();
-    const isIthacaRegion = p.includes("ithaca") || p.includes("cornell") || d.includes("ithaca") || d.includes("cornell");
-    
-    // 1. Rochester
-    if (isIthacaRegion && (p.includes("rochester") || p.includes("rit") || d.includes("rochester") || d.includes("rit"))) {
-        estimatedPrice = 100;
-        setQuote({ price: estimatedPrice, distance: distance, details: "Fixed rate: $100 one-way (Ithaca Region ↔ Rochester Region)." });
-        setError(''); return;
-    }
-
-    // 2. Syracuse
-    if (isIthacaRegion && (p.includes("syracuse") || p.includes("syr") || d.includes("syracuse") || d.includes("syr"))) {
-        if (riders === 1) {
-            estimatedPrice = 120;
-            setQuote({ price: estimatedPrice, distance: distance, details: "Fixed rate: $120 for single rider (Ithaca Region ↔ Syracuse Region)." });
-        } else {
-            estimatedPrice = 90; 
-            setQuote({ price: estimatedPrice, distance: distance, details: "Fixed rate: $90 total for multiple riders (shared ride discount applied)." });
-        }
-        setError(''); return;
-    }
-    
-    // 3. All other long-distance routes ($1 per mile, round-trip)
-    // Pricing: $1 per mile one-way
-    estimatedPrice = distance * COST_PER_MILE_ROUND_TRIP;
-    
-    let priceDetails = `$${COST_PER_MILE_ROUND_TRIP}/mile (One-way distance: ${distance} miles).`;
-    
-    if (estimatedPrice < 75) {
-        estimatedPrice = 150;
-        priceDetails = `Minimum custom trip fee applied. Base rate calculated on distance.`;
-    }
-
-    setQuote({ price: Math.round(estimatedPrice), distance: distance, details: priceDetails });
+    setIsCalculating(true);
     setError('');
+    setQuote(null);
+
+    try {
+      let origin = formData.pickupLocation;
+      let destination = formData.dropoffLocation;
+
+      if (!origin || !origin.lat) {
+        origin = await geocodeAddress(pickup);
+      }
+      if (!destination || !destination.lat) {
+        destination = await geocodeAddress(dropoff);
+      }
+
+      const result = await calculateDistance(origin, destination);
+      const distanceMiles = result.distance;
+      const estimatedPrice = Math.max(Math.round(distanceMiles * COST_PER_MILE), MINIMUM_FARE);
+      const details = distanceMiles * COST_PER_MILE < MINIMUM_FARE
+        ? `$${MINIMUM_FARE} minimum fare (${distanceMiles} miles × $${COST_PER_MILE}/mile).`
+        : `${distanceMiles} miles × $${COST_PER_MILE}/mile${result.fallback ? ' (straight-line estimate)' : ' (driving distance)'}`;
+
+      setQuote({
+        price: estimatedPrice,
+        distance: distanceMiles,
+        duration: result.duration,
+        details,
+      });
+    } catch (err) {
+      setError(`Could not calculate route: ${err.message}. Please check your locations and try again.`);
+    } finally {
+      setIsCalculating(false);
+    }
   };
 
   const handleBook = () => {
@@ -291,20 +256,27 @@ function BookingCalculator({ onNavigate }) {
 
         {error && <p className="error-message">{error}</p>}
         
-        <button className="quote-btn large" onClick={calculateQuote}>CALCULATE ESTIMATE</button>
+        <button className="quote-btn large" onClick={calculateQuote} disabled={isCalculating}>
+          {isCalculating ? 'CALCULATING...' : 'CALCULATE ESTIMATE'}
+        </button>
       </div>
 
       <div className="quote-results-panel">
         <h2 className="panel-title">Route Preview & Estimate</h2>
         
-        {quote ? (
+        {isCalculating ? (
+          <div className="map-placeholder-box">
+            <p className="preview-message">Calculating driving distance via live routing...</p>
+          </div>
+        ) : quote ? (
           <div className="quote-display">
             <p className="quote-price-label">Estimated Price</p>
             <p className="quote-price">${quote.price}<span className="currency"> USD</span></p>
             
             <div className="quote-details">
                 <p><strong>Route:</strong> {formData.pickup} to {formData.dropoff}</p>
-                <p><strong>Distance (One-Way):</strong> {quote.distance} miles</p>
+                <p><strong>Distance:</strong> {quote.distance} miles</p>
+                {quote.duration && <p><strong>Est. Drive Time:</strong> {quote.duration}</p>}
                 <p><strong>Riders:</strong> {formData.riders}</p>
                 <p><strong>Pricing:</strong> {quote.details}</p>
             </div>

@@ -1,95 +1,76 @@
-// Free mapping utilities using OpenRouteService and OpenStreetMap
-// No API key required for basic usage, but rate limited
+const NOMINATIM_URL = 'https://nominatim.openstreetmap.org/search';
+const OSRM_URL = 'https://router.project-osrm.org/route/v1/driving';
+const METERS_PER_MILE = 1609.344;
 
-// Calculate distance between two locations using OpenRouteService Directions API
+export const geocodeAddress = async (address) => {
+  const response = await fetch(
+    `${NOMINATIM_URL}?q=${encodeURIComponent(address)}&format=json&limit=1&countrycodes=us`,
+    { headers: { 'Accept-Language': 'en' } }
+  );
+  const data = await response.json();
+  if (!data || data.length === 0) throw new Error(`Could not find location: ${address}`);
+  return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon), address: data[0].display_name };
+};
+
 export const calculateDistance = async (origin, destination) => {
   try {
-    // Ensure we have coordinates
     if (!origin.lat || !origin.lng || !destination.lat || !destination.lng) {
       throw new Error('Missing coordinates');
     }
 
-    const profile = 'driving-car'; // Use car routing for SafeRide
-    const start = `${origin.lng},${origin.lat}`;
-    const end = `${destination.lng},${destination.lat}`;
-
-    const response = await fetch(
-      `https://api.openrouteservice.org/v2/directions/${profile}?api_key=&start=${start}&end=${end}&format=json&units=miles`
-    );
-
+    const url = `${OSRM_URL}/${origin.lng},${origin.lat};${destination.lng},${destination.lat}?overview=false`;
+    const response = await fetch(url);
     const data = await response.json();
 
-    if (data.features && data.features.length > 0) {
-      const route = data.features[0];
-      const distance = route.properties.segments[0].distance; // Already in miles
-      const duration = route.properties.segments[0].duration; // In seconds
-
-      // Convert duration to readable format
-      const durationText = formatDuration(duration);
-
-      return {
-        distance: Math.round(distance * 10) / 10, // Round to 1 decimal place
-        duration: durationText,
-        raw: route.properties.segments[0]
-      };
-    } else {
+    if (data.code !== 'Ok' || !data.routes || data.routes.length === 0) {
       throw new Error('No route found');
     }
+
+    const distanceMiles = data.routes[0].distance / METERS_PER_MILE;
+    const durationSecs = data.routes[0].duration;
+
+    return {
+      distance: Math.round(distanceMiles * 10) / 10,
+      duration: formatDuration(durationSecs),
+    };
   } catch (error) {
-    console.error('Distance calculation error:', error);
-    // Fallback to approximate calculation
+    console.error('OSRM routing error, falling back to Haversine:', error);
     return fallbackDistanceCalculation(origin, destination);
   }
 };
 
-// Fallback distance calculation using Haversine formula
 const fallbackDistanceCalculation = (origin, destination) => {
   if (!origin.lat || !origin.lng || !destination.lat || !destination.lng) {
-    return { distance: 50, duration: '1 hour 30 mins' }; // Default fallback
+    return { distance: 100, duration: '~2 hours' };
   }
-
-  const R = 3959; // Earth's radius in miles
+  const R = 3959;
   const dLat = (destination.lat - origin.lat) * Math.PI / 180;
   const dLon = (destination.lng - origin.lng) * Math.PI / 180;
-  const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
-    Math.cos(origin.lat * Math.PI / 180) * Math.cos(destination.lat * Math.PI / 180) *
-    Math.sin(dLon/2) * Math.sin(dLon/2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-  const distance = R * c;
-
-  return {
-    distance: Math.round(distance * 10) / 10,
-    duration: estimateDuration(distance),
-    fallback: true
-  };
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(origin.lat * Math.PI / 180) *
+      Math.cos(destination.lat * Math.PI / 180) *
+      Math.sin(dLon / 2) *
+      Math.sin(dLon / 2);
+  const distance = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return { distance: Math.round(distance * 10) / 10, duration: estimateDuration(distance), fallback: true };
 };
 
-// Format duration from seconds to readable string
 const formatDuration = (seconds) => {
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
-
-  if (hours === 0) {
-    return `${minutes} mins`;
-  } else if (minutes === 0) {
-    return `${hours} hour${hours > 1 ? 's' : ''}`;
-  } else {
-    return `${hours} hour${hours > 1 ? 's' : ''} ${minutes} mins`;
-  }
+  if (hours === 0) return `${minutes} mins`;
+  if (minutes === 0) return `${hours} hr${hours > 1 ? 's' : ''}`;
+  return `${hours} hr${hours > 1 ? 's' : ''} ${minutes} mins`;
 };
 
-// Estimate duration based on distance (rough approximation)
 const estimateDuration = (distance) => {
-  const hours = Math.floor(distance / 50);
-  const minutes = Math.round((distance % 50) * 1.2);
-  if (hours === 0) {
-    return `${minutes} mins`;
-  } else {
-    return `${hours} hour${hours > 1 ? 's' : ''} ${minutes} mins`;
-  }
+  const hours = Math.floor(distance / 55);
+  const minutes = Math.round(((distance / 55) % 1) * 60);
+  if (hours === 0) return `${minutes} mins`;
+  return `${hours} hr${hours > 1 ? 's' : ''} ${minutes} mins`;
 };
 
-// Validate if a location has proper coordinates
 export const isValidLocation = (location) => {
   return location && location.lat && location.lng && location.address;
 };
