@@ -2,13 +2,21 @@ const NOMINATIM_URL = 'https://nominatim.openstreetmap.org/search';
 const OSRM_URL = 'https://router.project-osrm.org/route/v1/driving';
 const METERS_PER_MILE = 1609.344;
 
+const fetchWithTimeout = (url, options = {}, timeoutMs = 8000) => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  return fetch(url, { ...options, signal: controller.signal })
+    .then(res => { clearTimeout(timer); return res; })
+    .catch(err => { clearTimeout(timer); throw err.name === 'AbortError' ? new Error('Request timed out') : err; });
+};
+
 export const geocodeAddress = async (address) => {
-  const response = await fetch(
-    `${NOMINATIM_URL}?q=${encodeURIComponent(address)}&format=json&limit=1&countrycodes=us`,
-    { headers: { 'Accept-Language': 'en' } }
-  );
-  const data = await response.json();
-  if (!data || data.length === 0) throw new Error(`Could not find location: ${address}`);
+  const data = await fetchWithTimeout(
+    `${NOMINATIM_URL}?q=${encodeURIComponent(address)}&format=json&limit=1`,
+    { headers: { 'Accept-Language': 'en' } },
+    8000
+  ).then(r => r.json());
+  if (!data || data.length === 0) throw new Error(`Could not find location: "${address}"`);
   return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon), address: data[0].display_name };
 };
 
@@ -19,19 +27,16 @@ export const calculateDistance = async (origin, destination) => {
     }
 
     const url = `${OSRM_URL}/${origin.lng},${origin.lat};${destination.lng},${destination.lat}?overview=false`;
-    const response = await fetch(url);
-    const data = await response.json();
+    const data = await fetchWithTimeout(url, {}, 10000).then(r => r.json());
 
     if (data.code !== 'Ok' || !data.routes || data.routes.length === 0) {
       throw new Error('No route found');
     }
 
     const distanceMiles = data.routes[0].distance / METERS_PER_MILE;
-    const durationSecs = data.routes[0].duration;
-
     return {
       distance: Math.round(distanceMiles * 10) / 10,
-      duration: formatDuration(durationSecs),
+      duration: formatDuration(data.routes[0].duration),
     };
   } catch (error) {
     console.error('OSRM routing error, falling back to Haversine:', error);

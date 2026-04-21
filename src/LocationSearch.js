@@ -15,29 +15,44 @@ const LocationSearch = ({ placeholder, value, onChange, onSelect }) => {
   const searchLocations = async (query) => {
     if (query.length < 3) {
       setSuggestions([]);
+      setShowSuggestions(false);
       return;
     }
 
     setIsLoading(true);
     try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 6000);
       const response = await fetch(
-        `${NOMINATIM_BASE_URL}?q=${encodeURIComponent(query)}&format=json&addressdetails=1&limit=5&countrycodes=us&dedupe=1`
+        `${NOMINATIM_BASE_URL}?q=${encodeURIComponent(query)}&format=json&addressdetails=1&limit=6&dedupe=1`,
+        { signal: controller.signal }
       );
+      clearTimeout(timer);
       const data = await response.json();
 
-      const formattedSuggestions = data.map(item => ({
-        placeId: item.place_id,
-        address: item.display_name,
-        lat: parseFloat(item.lat),
-        lng: parseFloat(item.lon),
-        type: item.type,
-        importance: item.importance
-      }));
+      const formattedSuggestions = data.map(item => {
+        const a = item.address || {};
+        const parts = [
+          a.amenity || a.building || a.university || a.airport || a.road,
+          a.city || a.town || a.village || a.county,
+          a.state,
+          a.country_code ? a.country_code.toUpperCase() : null,
+        ].filter(Boolean);
+        const label = parts.length > 0 ? parts.join(', ') : item.display_name.split(',').slice(0, 3).join(',');
+        return {
+          placeId: item.place_id,
+          address: item.display_name,
+          label,
+          lat: parseFloat(item.lat),
+          lng: parseFloat(item.lon),
+          type: item.type,
+        };
+      });
 
       setSuggestions(formattedSuggestions);
       setShowSuggestions(true);
     } catch (error) {
-      console.error('Geocoding error:', error);
+      if (error.name !== 'AbortError') console.error('Geocoding error:', error);
       setSuggestions([]);
     } finally {
       setIsLoading(false);
@@ -119,7 +134,7 @@ const LocationSearch = ({ placeholder, value, onChange, onSelect }) => {
               onClick={() => handleSuggestionClick(suggestion)}
             >
               <div className="suggestion-address">
-                {suggestion.address}
+                {suggestion.label}
               </div>
               <div className="suggestion-type">
                 {suggestion.type}

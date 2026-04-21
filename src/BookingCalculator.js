@@ -208,20 +208,30 @@ function BookingCalculator({ onNavigate }) {
         <h2 className="panel-title">1. Get Your Ride Quote</h2>
 
         <div className="form-group">
-            <label htmlFor="pickup">Pick Up Location</label>
-            <input 
-                id="pickup" name="pickup" value={formData.pickup} onChange={handleInputChange} 
-                placeholder="City, Campus Name, or Full Address (e.g., Cornell University, Ithaca, NY)"
-                required
+            <label>Pick Up Location</label>
+            <LocationSearch
+                placeholder="e.g., Cornell University, Ithaca, NY"
+                value={formData.pickup}
+                onChange={(value) => {
+                    setFormData(prev => ({ ...prev, pickup: value, pickupLocation: null }));
+                    setQuote(null);
+                    setError('');
+                }}
+                onSelect={(locationData) => handleLocationSelect('pickup', locationData)}
             />
         </div>
         
         <div className="form-group">
-            <label htmlFor="dropoff">Drop Off Location</label>
-            <input 
-                id="dropoff" name="dropoff" value={formData.dropoff} onChange={handleInputChange} 
-                placeholder="City, Airport Code (e.g., Syracuse Airport (SYR), Rochester, JFK)"
-                required
+            <label>Drop Off Location</label>
+            <LocationSearch
+                placeholder="e.g., JFK Airport, Rochester, NY"
+                value={formData.dropoff}
+                onChange={(value) => {
+                    setFormData(prev => ({ ...prev, dropoff: value, dropoffLocation: null }));
+                    setQuote(null);
+                    setError('');
+                }}
+                onSelect={(locationData) => handleLocationSelect('dropoff', locationData)}
             />
         </div>
 
