@@ -1,4 +1,4 @@
-const NOMINATIM_URL = 'https://nominatim.openstreetmap.org/search';
+const PHOTON_URL = 'https://photon.komoot.io/api/';
 const OSRM_URL = 'https://router.project-osrm.org/route/v1/driving';
 const METERS_PER_MILE = 1609.344;
 
@@ -11,13 +11,14 @@ const fetchWithTimeout = (url, options = {}, timeoutMs = 8000) => {
 };
 
 export const geocodeAddress = async (address) => {
-  const data = await fetchWithTimeout(
-    `${NOMINATIM_URL}?q=${encodeURIComponent(address)}&format=json&limit=1`,
-    { headers: { 'Accept-Language': 'en' } },
-    8000
-  ).then(r => r.json());
-  if (!data || data.length === 0) throw new Error(`Could not find location: "${address}"`);
-  return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon), address: data[0].display_name };
+  const params = new URLSearchParams({ q: address, limit: 1, lang: 'en', lat: 42.4534, lon: -76.4735 });
+  const data = await fetchWithTimeout(`${PHOTON_URL}?${params}`, {}, 8000).then(r => r.json());
+  const features = data.features || [];
+  if (features.length === 0) throw new Error(`Could not find location: "${address}"`);
+  const [lng, lat] = features[0].geometry.coordinates;
+  const p = features[0].properties || {};
+  const parts = [p.name, p.city || p.town || p.county, p.state].filter(Boolean);
+  return { lat, lng, address: parts.join(', ') || address };
 };
 
 export const calculateDistance = async (origin, destination) => {
