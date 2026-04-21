@@ -55,8 +55,7 @@ const SquarePaymentForm = ({ price }) => {
                         console.log("Square Payment Form fields loaded successfully.");
                     }
                 }
-
-            return () => {};
+            });
         };
         
         if (window.SqPaymentForm) {
@@ -152,6 +151,7 @@ function BookingCalculator({ onNavigate }) {
     date: availableDates[0],
     time: '12:00',
     riders: 1,
+  });
   const [quote, setQuote] = useState(null);
   const [error, setError] = useState('');
   const [isCalculating, setIsCalculating] = useState(false);
@@ -210,9 +210,9 @@ function BookingCalculator({ onNavigate }) {
     
     // 3. All other long-distance routes ($1 per mile, round-trip)
     // Pricing: $1 per mile one-way
-    estimatedPrice = roundTripDistance * COST_PER_MILE_ROUND_TRIP;
+    estimatedPrice = distance * COST_PER_MILE_ROUND_TRIP;
     
-    let priceDetails = `$${COST_PER_MILE_ROUND_TRIP}/mile (Round-trip distance: ${roundTripDistance} miles).`;
+    let priceDetails = `$${COST_PER_MILE_ROUND_TRIP}/mile (One-way distance: ${distance} miles).`;
     
     if (estimatedPrice < 75) {
         estimatedPrice = 150;
@@ -409,7 +409,6 @@ function BookingCalculator({ onNavigate }) {
                 </div>
             </div>
         </div>
-    </div>
   );
 
   // UI for Step 4 - Payment Processing or Confirmation
@@ -432,26 +431,16 @@ function BookingCalculator({ onNavigate }) {
                 <h3>Payment & Confirmation</h3>
                 <p className="subtext">
                     {paymentMethod === 'pay-card' ? "Please use the secure form below to complete your payment and confirm your booking." : 
-                     "Your booking will be confirmed. You'll pay the driver when they arrive." :
-                     "Your booking will be confirmed. You'll pay the driver when they arrive with a card."}
+                     "Your booking will be confirmed. You'll pay the driver when they arrive."}
                 </p>
                 
-                {paymentMethod === 'pay-card' paymentMethod === 'card-now' && paymentMethod === 'card-now' &&  <SquarePaymentForm price={quote.price} />}
+                {paymentMethod === 'pay-card' && <SquarePaymentForm price={quote.price} />}
                 
-                {(paymentMethod === 'pay-person') (paymentMethod === 'cash-person' || paymentMethod === 'card-person') && ((paymentMethod === 'cash-person' || paymentMethod === 'card-person') && ( (
+                {paymentMethod === 'pay-person' && (
                     <div className="in-person-payment-confirmation">
                         <div className="confirmation-box">
-                            {paymentMethod === 'cash-person' ? (
-                                <>
-                                    <h4>💵 Pay with Cash in Person</h4>
-                                    <p>Your booking is confirmed! Please have the exact amount ready (${quote.price} USD) when the driver arrives.</p>
-                                </>
-                            ) : (
-                                <>
-                                    <h4>💳 Pay with Card in Person</h4>
-                                    <p>Your booking is confirmed! The driver will accept card payments via a card reader when they arrive.</p>
-                                </>
-                            )}
+                            <h4>💵 Pay in Person</h4>
+                            <p>Your booking is confirmed! Please have the exact amount ready (${quote.price} USD) when the driver arrives.</p>
                             <p className="confirmation-details">
                                 <strong>Booking Reference:</strong> SAFERIDE-{Math.floor(Math.random() * 1000000)}</p>
                             <p className="confirmation-details">
@@ -463,7 +452,7 @@ function BookingCalculator({ onNavigate }) {
                     </div>
                 )}
                 
-                {paymentMethod === 'pay-card' paymentMethod === 'card-now' && paymentMethod === 'card-now' &&  (
+                {paymentMethod === 'pay-card' && (
                     <p className="subtext">
                         Upon successful payment, you will receive a confirmation email with driver and tracking details.
                     </p>
